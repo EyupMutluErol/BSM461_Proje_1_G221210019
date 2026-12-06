@@ -4,6 +4,7 @@
 Çalıştırma (önce toplu veri üretilmiş olmalı, bkz. README):
   docker compose exec spark spark-submit is/toplu_is.py
   docker compose exec spark spark-submit is/toplu_is.py --ui-bekle 120     # Spark UI ekran görüntüsü için
+  docker compose exec spark python3 is/performans_olcum.py --karar onbellek   # performans kararı ölçümü
 
 Sorular:
   T1  Bölge ve saate (Türkiye saati) göre günlük desen: ortalama sıcaklık, nem, titreşim, anomali sayısı
@@ -14,8 +15,11 @@ Kararlar (gerekçeleri raporun 5. ve 7. bölümünde):
   - Kirli kayıt (eksik alan / boş değer) atılmaz, s3a://islenmis/iot_karantina/ altına ayrılır.
   - Birebir aynı olay (üreticinin tekrar gönderdiği) bir kez sayılır.
   - Anomali: titresim > ANOMALI_TITRESIM. Normal ölçümler 0,2 ± 0,05 civarında (bkz. --dagilim).
+  - Performans kararı: temiz veri önbelleğe alınır. Sayım, Parquet ve Delta yazması aynı veriyi kullanır;
+    önbellek yoksa ham JSON okuması ve tekrar ayıklama (shuffle) her biri için baştan yapılır.
 """
 import argparse, time
+from pyspark import StorageLevel
 from pyspark.sql import SparkSession, functions as F
 
 ap = argparse.ArgumentParser()
@@ -24,6 +28,8 @@ ap.add_argument("--kodek", default="zstd", choices=["snappy", "zstd", "gzip"],
                 help="Parquet sıkıştırması (Z2 ölçümüne göre seçildi)")
 ap.add_argument("--yayin-kapali", action="store_true",
                 help="broadcast join'i kapat (sort-merge join'e zorlar; performans kararı için)")
+ap.add_argument("--onbellek-kapali", action="store_true",
+                help="temiz veriyi önbelleğe alma (performans kararının 'önce' durumu)")
 ap.add_argument("--explain-dosya", default="/kit/kanit/explain-1.txt", help="T2 planının yazılacağı dosya")
 ap.add_argument("--dagilim", action="store_true", help="titreşim dağılımını yazdır (eşik seçimi için)")
 ap.add_argument("--ui-bekle", type=int, default=0, help="iş bitince Spark UI açık kalsın diye kaç saniye beklensin")
@@ -60,7 +66,8 @@ def adim(ad):
     return _A()
 
 
-print("\n== TOPLU HAT · iot ==")
+print(f"\n== TOPLU HAT · iot ==  (önbellek {'KAPALI' if a.onbellek_kapali else 'açık'}, "
+      f"broadcast {'KAPALI' if a.yayin_kapali else 'açık'})")
 
 # ── 1. Ham veriyi oku ──────────────────────────────────────────────────────
 with adim("1 ham JSON okuma"):
@@ -85,6 +92,8 @@ with adim("2 temizleme"):
     temiz = (saglam.dropDuplicates(ALANLAR)
                    .withColumn("olay_zamani", F.to_timestamp("olay_zamani"))
                    .withColumn("saat_tr", F.hour(F.from_utc_timestamp("olay_zamani", "Europe/Istanbul"))))
+    if not a.onbellek_kapali:
+        temiz = temiz.persist(StorageLevel.MEMORY_AND_DISK)   # sayım bu önbelleği doldurur
     temiz_sayi = temiz.count()
 tekrar_sayi = ham_sayi - kirli_sayi - temiz_sayi
 print(f"  kirli (karantinaya): {kirli_sayi:,}   alan başına boş/eksik: {alan_bazinda.asDict()}")
@@ -101,6 +110,7 @@ with adim(f"3 Parquet yazma ({a.kodek})"):
 with adim("4 Delta yazma"):
     temiz.write.format("delta").mode("overwrite").option("overwriteSchema", "true") \
          .partitionBy("tarih").save(TABLO)
+temiz.unpersist()
 
 olaylar = spark.read.format("delta").load(TABLO)
 sensorler = spark.read.option("header", True).option("inferSchema", True).csv(BOYUT)
