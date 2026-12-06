@@ -27,7 +27,28 @@ Toplu veri (ham veri depoya konmaz; aynı grup kodu her seferinde aynı veriyi �
 docker compose exec araclar python araclar/uretici.py --grup G221210019 --sablon iot --toplu 3000000 --gun 14
 ```
 
-Toplu hat, akış hattı, servis deposu ve pano adımları proje ilerledikçe bu bölüme eklenecek.
+### Toplu hat (Z2, Z5, Z7)
+
+```bash
+# Z2: ham JSON ile Parquet (snappy, zstd, gzip) karşılaştırması, sonuçlar kanit/olcumler.csv'ye
+docker compose exec spark spark-submit is/bicim_olcum.py --makine "<makine bilgisi>" --kaydet
+
+# Z5: temizleme (kirli kayıtlar s3a://islenmis/iot_karantina/'ya), sensorler.csv join'i, T1 ve T2
+#     T2 planı kanit/explain-1.txt'ye yazılır; iş bitince Spark UI 180 s açık kalır (http://localhost:4040)
+docker compose exec spark spark-submit is/toplu_is.py --ui-bekle 180
+docker compose exec spark spark-submit is/toplu_is.py --yayin-kapali --explain-dosya /kit/kanit/explain-2.txt
+
+# Z5 performans kararı: önbellek kapalı / açık, 3'er çalıştırma (yaklaşık 10 dakika)
+docker compose exec spark python3 is/performans_olcum.py --karar onbellek --makine "<makine bilgisi>" --kaydet
+
+# Z7: iki sürüm, zaman yolculuğu, yarıda kesilen yazma (günlük: kanit/kirilma-deneyi-delta.txt)
+docker compose exec spark spark-submit is/delta_deney.py hazirla
+docker compose exec spark spark-submit is/delta_deney.py yaz --bicim delta     # "YAZMA BAŞLADI"dan ~10 s sonra Ctrl+C
+docker compose exec spark spark-submit is/delta_deney.py yaz --bicim parquet   # aynı şekilde Ctrl+C
+docker compose exec spark spark-submit is/delta_deney.py kontrol
+```
+
+Akış hattı, servis deposu ve pano adımları proje ilerledikçe bu bölüme eklenecek.
 
 ## Klasörler
 
