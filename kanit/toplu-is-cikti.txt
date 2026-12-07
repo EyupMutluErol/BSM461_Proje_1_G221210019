@@ -1,0 +1,65 @@
+
+== TOPLU HAT · iot ==  (önbellek açık, broadcast açık)
+  [   9.3 s] 1 ham JSON okuma
+  ham satır: 3,000,000
+  [  46.9 s] 2 temizleme
+  kirli (karantinaya): 5,876   alan başına boş/eksik: {'olay_zamani': 0, 'sensor_id': 1232, 'bolge': 1145, 'sicaklik': 1133, 'nem': 1238, 'titresim': 1128}
+  tekrar (ayıklandı):  6,052
+  temiz satır:         2,988,072
+  [  19.4 s] 3 Parquet yazma (zstd)
+  [  14.9 s] 4 Delta yazma
+  [  14.5 s] 5 T1 hesap + yazma
+  T2 planı → /kit/kanit/explain-1.txt  (join stratejisi: BroadcastHashJoin)
+  [   6.5 s] 6 T2 hesap + yazma (join)
+
+  14 gün · ortanca sensör 15,190 olay
+  en çok veri kaybeden sensörler:
++----------+------------+------+------------+-----+-------+-------------+-----------+
+|sensor_id |bolge       |model |kurulum_yili|olay |anomali|anomali_orani|kayip_orani|
++----------+------------+------+------------+-----+-------+-------------+-----------+
+|sensor-068|Doğu Anadolu|KM-5  |2024        |10876|36     |0.00331      |0.284      |
+|sensor-187|Doğu Anadolu|KM-5  |2020        |10898|34     |0.00312      |0.2826     |
+|sensor-051|Akdeniz     |TX-100|2025        |10962|33     |0.00301      |0.2783     |
+|sensor-085|Ege         |TX-200|2025        |11052|38     |0.00344      |0.2724     |
+|sensor-153|Güneydoğu   |TX-100|2023        |11058|28     |0.00253      |0.272      |
++----------+------------+------+------------+-----+-------+-------------+-----------+
+only showing top 5 rows
+
+  anomali oranı en yüksek sensörler:
++----------+------------+------+------------+-----+-------+-------------+-----------+
+|sensor_id |bolge       |model |kurulum_yili|olay |anomali|anomali_orani|kayip_orani|
++----------+------------+------+------------+-----+-------+-------------+-----------+
+|sensor-096|Doğu Anadolu|TX-200|2019        |15088|372    |0.02466      |0.0067     |
+|sensor-097|Güneydoğu   |TX-200|2021        |15168|371    |0.02446      |0.0014     |
+|sensor-098|Marmara     |TX-200|2018        |15354|359    |0.02338      |0.0        |
+|sensor-099|Ege         |TX-200|2020        |15487|361    |0.02331      |0.0        |
+|sensor-101|İç Anadolu  |TX-200|2018        |15343|355    |0.02314      |0.0        |
++----------+------------+------+------------+-----+-------+-------------+-----------+
+only showing top 5 rows
+
+  modele göre:
++------+------+-------+---------+
+| model|sensor|anomali|ort_kayip|
++------+------+-------+---------+
+|  KM-5|    49|   2202|   0.0144|
+| SN-10|    47|   2036|   0.0245|
+| SN-12|    43|   1954|   0.0042|
+|TX-100|    36|   1540|   0.0257|
+|TX-200|    25|   4023|   0.0432|
++------+------+-------+---------+
+
+Delta sürümleri (olaylar):
++-------+-------------------+---------+
+|version|timestamp          |operation|
++-------+-------------------+---------+
+|0      |2026-12-07 11:17:14|WRITE    |
++-------+-------------------+---------+
+
+Süreler:
+  1 ham JSON okuma                    9.3 s
+  2 temizleme                        46.9 s
+  3 Parquet yazma (zstd)             19.4 s
+  4 Delta yazma                      14.9 s
+  5 T1 hesap + yazma                 14.5 s
+  6 T2 hesap + yazma (join)           6.5 s
+  TOPLAM                            111.6 s

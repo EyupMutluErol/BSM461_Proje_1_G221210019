@@ -1,0 +1,83 @@
+# Z7 Delta deneyi · 2026-12-07
+
+## 1. hazırla (11:35:31)
+sürüm 0: ilk 13 gün yazıldı (overwrite), 2026-11-23 … 2026-12-05
+sürüm 1: yeni gün 2026-12-06 eklendi (append)
+
+DESCRIBE HISTORY:
++-------+-------------------+---------+-------------+
+|version|timestamp          |operation|yazilan_satir|
++-------+-------------------+---------+-------------+
+|0      |2026-12-07 11:35:47|WRITE    |2774649      |
+|1      |2026-12-07 11:35:52|WRITE    |213423       |
++-------+-------------------+---------+-------------+
+
+Zaman yolculuğu:
+  versionAsOf 0 → 2,774,649 satır, 13 gün
+  güncel (sürüm 1) → 2,988,072 satır, 14 gün
+  fark = 213,423 satır = eklenen günün satırı (213,423)
+
+Çıplak Parquet kopyası: s3a://islenmis/iot_deney_parquet/ · 2,988,072 satır, 82 dosya
+Şimdi yazmaları yarıda kesin: yaz --bicim delta, sonra yaz --bicim parquet.
+
+## 2. yaz · delta (11:36:53)
+hedef s3a://tablolar/iot_deney · yazmadan önce: son sürüm 1
+11:36:54 YAZMA BAŞLADI (overwrite, ham JSON'dan yeniden işleniyor)
+11:37:06 → SIGINT (Ctrl+C) gönderildi, yazma başladıktan 12 s sonra
+11:37:06 yazma kesildi (12.1 s sonra): Py4JError
+
+## 2. yaz · parquet (11:37:21)
+hedef s3a://islenmis/iot_deney_parquet/ · yazmadan önce: 82 parquet dosyası
+11:37:24 YAZMA BAŞLADI (overwrite, ham JSON'dan yeniden işleniyor)
+11:37:36 → SIGINT (Ctrl+C) gönderildi, yazma başladıktan 12 s sonra
+11:37:36 yazma kesildi (12.2 s sonra): Py4JError
+
+## 3. kontrol (11:37:49)
+Delta tablosu:
++-------+-------------------+---------+
+|version|timestamp          |operation|
++-------+-------------------+---------+
+|0      |2026-12-07 11:35:47|WRITE    |
+|1      |2026-12-07 11:35:52|WRITE    |
++-------+-------------------+---------+
+
+  okunabildi: 2,988,072 satır, 14 gün
+  klasörde 95 parquet dosyası; tablonun güncel sürümü bunların 95 tanesini kullanıyor
+  → yarım kalan yazma klasöre dosya bırakmamış (kesildiğinde henüz dosya yazılmamıştı)
+
+Çıplak Parquet klasörü:
+  klasörde 82 parquet dosyası
+  okunabildi: 2,988,072 satır, 14 gün
+
+Günlük: /kit/kanit/kirilma-deneyi-delta.txt
+
+## 2. yaz · parquet (11:38:46)
+hedef s3a://islenmis/iot_deney_parquet/ · yazmadan önce: 82 parquet dosyası
+11:38:49 YAZMA BAŞLADI (overwrite, ham JSON'dan yeniden işleniyor)
+11:39:19 → SIGINT (Ctrl+C) gönderildi, yazma başladıktan 30 s sonra
+11:39:19 yazma kesildi (30.0 s sonra): Py4JError
+
+## 2. yaz · delta (11:39:46)
+hedef s3a://tablolar/iot_deney · yazmadan önce: son sürüm 1
+11:39:47 YAZMA BAŞLADI (overwrite, ham JSON'dan yeniden işleniyor)
+11:40:17 → SIGINT (Ctrl+C) gönderildi, yazma başladıktan 30 s sonra
+11:40:17 yazma kesildi (30.0 s sonra): Py4JError
+
+## 3. kontrol (11:40:27)
+Delta tablosu:
++-------+-------------------+---------+
+|version|timestamp          |operation|
++-------+-------------------+---------+
+|0      |2026-12-07 11:35:47|WRITE    |
+|1      |2026-12-07 11:35:52|WRITE    |
++-------+-------------------+---------+
+
+  okunabildi: 2,988,072 satır, 14 gün
+  klasörde 106 parquet dosyası; tablonun güncel sürümü bunların 95 tanesini kullanıyor
+  → 11 dosya yarım kalan yazmadan artakaldı; _delta_log'da kayıtları olmadığı için okunmuyor
+
+Çıplak Parquet klasörü:
+  klasörde 7 parquet dosyası, _temporary klasörü duruyor
+  OKUNAMADI: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually.
+
+Günlük: /kit/kanit/kirilma-deneyi-delta.txt

@@ -1,0 +1,78 @@
+# T2 planı · broadcast açık (varsayılan)
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- Project (11)
+   +- BroadcastHashJoin Inner BuildRight (10)
+      :- HashAggregate (6)
+      :  +- Exchange (5)
+      :     +- HashAggregate (4)
+      :        +- Project (3)
+      :           +- Filter (2)
+      :              +- Scan parquet  (1)
+      +- BroadcastExchange (9)
+         +- Filter (8)
+            +- Scan csv  (7)
+
+
+(1) Scan parquet 
+Output [3]: [sensor_id#1256, titresim#1260, tarih#1261]
+Batched: true
+Location: PreparedDeltaFileIndex [s3a://tablolar/iot]
+PushedFilters: [IsNotNull(sensor_id)]
+ReadSchema: struct<sensor_id:string,titresim:double>
+
+(2) Filter
+Input [3]: [sensor_id#1256, titresim#1260, tarih#1261]
+Condition : isnotnull(sensor_id#1256)
+
+(3) Project
+Output [2]: [sensor_id#1256, cast((titresim#1260 > 1.0) as int) AS anomali#3497]
+Input [3]: [sensor_id#1256, titresim#1260, tarih#1261]
+
+(4) HashAggregate
+Input [2]: [sensor_id#1256, anomali#3497]
+Keys [1]: [sensor_id#1256]
+Functions [2]: [partial_count(1), partial_sum(anomali#3497)]
+Aggregate Attributes [2]: [count#3716L, sum#3805L]
+Results [3]: [sensor_id#1256, count#3717L, sum#3806L]
+
+(5) Exchange
+Input [3]: [sensor_id#1256, count#3717L, sum#3806L]
+Arguments: hashpartitioning(sensor_id#1256, 8), ENSURE_REQUIREMENTS, [plan_id=1116]
+
+(6) HashAggregate
+Input [3]: [sensor_id#1256, count#3717L, sum#3806L]
+Keys [1]: [sensor_id#1256]
+Functions [2]: [count(1), sum(anomali#3497)]
+Aggregate Attributes [2]: [count(1)#3516L, sum(anomali#3497)#3518L]
+Results [3]: [sensor_id#1256, count(1)#3516L AS olay#3517L, sum(anomali#3497)#3518L AS anomali#3519L]
+
+(7) Scan csv 
+Output [4]: [sensor_id#1288, bolge#1289, model#1290, kurulum_yili#1291]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/iot/sensorler.csv]
+PushedFilters: [IsNotNull(sensor_id)]
+ReadSchema: struct<sensor_id:string,bolge:string,model:string,kurulum_yili:int>
+
+(8) Filter
+Input [4]: [sensor_id#1288, bolge#1289, model#1290, kurulum_yili#1291]
+Condition : isnotnull(sensor_id#1288)
+
+(9) BroadcastExchange
+Input [4]: [sensor_id#1288, bolge#1289, model#1290, kurulum_yili#1291]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=1119]
+
+(10) BroadcastHashJoin
+Left keys [1]: [sensor_id#1256]
+Right keys [1]: [sensor_id#1288]
+Join type: Inner
+Join condition: None
+
+(11) Project
+Output [8]: [sensor_id#1256, bolge#1289, model#1290, kurulum_yili#1291, olay#3517L, anomali#3519L, round((cast(anomali#3519L as double) / cast(olay#3517L as double)), 5) AS anomali_orani#3530, round(greatest(0.0, (1.0 - (cast(olay#3517L as double) / 15190.0))), 4) AS kayip_orani#3719]
+Input [7]: [sensor_id#1256, olay#3517L, anomali#3519L, sensor_id#1288, bolge#1289, model#1290, kurulum_yili#1291]
+
+(12) AdaptiveSparkPlan
+Output [8]: [sensor_id#1256, bolge#1289, model#1290, kurulum_yili#1291, olay#3517L, anomali#3519L, anomali_orani#3530, kayip_orani#3719]
+Arguments: isFinalPlan=false
+
