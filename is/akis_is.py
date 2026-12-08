@@ -247,6 +247,17 @@ try:
             for q in calisan:
                 q.stop()
             break
+        dusen = [q for q in calisan if not q.isActive]
+        if dusen:
+            # Bir sorgu hata ile düştüyse süreç yarım çalışmaya devam etmesin: hepsini durdur, hata koduyla çık.
+            # (Kafka kırılma deneyinde 'ana' ve 'a2' TimeoutException ile düşmüş, süreç ayakta kalmıştı.)
+            for q in dusen:
+                print(f"\n✗ sorgu '{q.name}' düştü: {q.exception()}", flush=True)
+            for q in calisan:
+                if q.isActive:
+                    q.stop()
+            spark.stop()
+            raise SystemExit(1)
         if a.sure and int(time.time() - basla) % 30 >= 5:
             continue
         for q in calisan:
