@@ -59,3 +59,14 @@ tarih,kim,bilesen,olcum,kosul,tekrar,deger,birim,not
 2026-12-07,K3,Z1,günlük Parquet tahmini,"G221210019 iot, 2026-11-23..2026-12-06 UTC, 3000000 girdi, 14 dosyanın tamamı, 100×",1,198.166251396,GB/gün,"s3://ham: K1/Z2, 3000000 satır, 14 gün, tarih bölümlü zstd, 34.4/430.6 MB"
 2026-12-07,K3,Z1,Parquet saklama tahmini,"G221210019 iot, 2026-11-23..2026-12-06 UTC, 3000000 girdi, 14 dosyanın tamamı, 100×",1,216.992045279,TB,"s3://ham: 1095 gün, tek kopya, K1/Z2, 3000000 satır, 14 gün, tarih bölümlü zstd, 34.4/430.6 MB"
 2026-12-07,K3,Z1,tepe veri aktarımı,"G221210019 iot, 2026-11-23..2026-12-06 UTC, 3000000 girdi, 14 dosyanın tamamı, 100×",1,57.4197808,MB/s,"s3://ham: 400000 olay/s, LF dahil, protokol ek yükü hariç"
+2026-12-07,K3,Z10,ham satır,"G221210019 iot, 2026-11-23..2026-12-06 UTC, 14 JSONL, 430648356 B, DuckDB",1,3000000,satır,Tüm ham satırlar; analiz/kirli_veri.py
+2026-12-07,K3,Z10,eksik JSON anahtarı bulunan,"G221210019 iot, 2026-11-23..2026-12-06 UTC, 14 JSONL, 430648356 B, DuckDB",1,2995,satır,Tüm ham satırlar; analiz/kirli_veri.py
+2026-12-07,K3,Z10,açık JSON null bulunan,"G221210019 iot, 2026-11-23..2026-12-06 UTC, 14 JSONL, 430648356 B, DuckDB",1,2881,satır,Tüm ham satırlar; analiz/kirli_veri.py
+2026-12-07,K3,Z10,boş metin bulunan,"G221210019 iot, 2026-11-23..2026-12-06 UTC, 14 JSONL, 430648356 B, DuckDB",1,0,satır,Tüm ham satırlar; analiz/kirli_veri.py
+2026-12-07,K3,Z10,boş veya null bulunan,"G221210019 iot, 2026-11-23..2026-12-06 UTC, 14 JSONL, 430648356 B, DuckDB",1,2881,satır,Tüm ham satırlar; analiz/kirli_veri.py
+2026-12-07,K3,Z10,eksik ve boş kesişimi,"G221210019 iot, 2026-11-23..2026-12-06 UTC, 14 JSONL, 430648356 B, DuckDB",1,0,satır,Tüm ham satırlar; analiz/kirli_veri.py
+2026-12-07,K3,Z10,karantina (eksik veya boş),"G221210019 iot, 2026-11-23..2026-12-06 UTC, 14 JSONL, 430648356 B, DuckDB",1,5876,satır,Tüm ham satırlar; analiz/kirli_veri.py
+2026-12-07,K3,Z10,ham fazladan kopya,"G221210019 iot, 2026-11-23..2026-12-06 UTC, 14 JSONL, 430648356 B, DuckDB",1,6066,satır,Tüm ham satırlar; analiz/kirli_veri.py
+2026-12-07,K3,Z10,karantinadaki fazladan kopya,"G221210019 iot, 2026-11-23..2026-12-06 UTC, 14 JSONL, 430648356 B, DuckDB",1,14,satır,Tüm ham satırlar; analiz/kirli_veri.py
+2026-12-07,K3,Z10,sağlamdan ayıklanan tekrar,"G221210019 iot, 2026-11-23..2026-12-06 UTC, 14 JSONL, 430648356 B, DuckDB",1,6052,satır,Tüm ham satırlar; analiz/kirli_veri.py
+2026-12-07,K3,Z10,temiz satır,"G221210019 iot, 2026-11-23..2026-12-06 UTC, 14 JSONL, 430648356 B, DuckDB",1,2988072,satır,Tüm ham satırlar; analiz/kirli_veri.py
