@@ -1,0 +1,98 @@
+=== Akış deneyi · çalışma 'wm30-kart' · watermark 30 dk, kartın geç oranı (%1) ===
+ölçüm zamanı 2026-12-08 19:54:59 UTC · watermark 30 dk · ilk başlangıç 2026-12-08 19:48:56.589457 UTC
+
+[Kafka]
+  mesaj (tekrar dahil)         14,733
+  tekil olay                   14,707
+  üreticinin tekrarı               26
+  geç olay (≥30 s)                140   (%0.95; en geç 30.0 dk)
+  gecikmesi > watermark             0   (%0.000)
+  bölüm başına mesaj       {0: 5188, 1: 4219, 2: 5326}  · en dolu/ort 1.08
+  üreticinin gönderdiği        14,707   → Kafka'ya ulaşmayan 0 (%0.000)
+
+[Akış çıktısı · olaylar/]
+  satır                        14,707   (150 yığın)
+  tekil olay                   14,707
+  çıktıdaki tekrar                  0   (0 ise her olay bir kez yazılmış)
+  sayıma girmeyen (kayıp)           0   (Kafka'daki tekil olayın %0.000'i; kart sınırı %0.1)
+
+[A1 uyarı süresi · Kafka'ya varış → S3'te kalıcı]
+  uyarı 53 · p50 2.39 s · p95 4.20 s · p99 5.49 s · en çok 5.49 s · 5 s'yi aşan 1
+
+[A1 pencere] en az bir 10 dk'lık pencerede normal dışına çıkan sensör: 49
+[A2] en az bir kontrolde 'sustu' görünen sensör: 2  (sensor-050, sensor-105)
+
+=== Akış deneyi · çalışma 'wm30-gec30' · watermark 30 dk, geç oranı 0.3 ===
+ölçüm zamanı 2026-12-08 20:02:16 UTC · watermark 30 dk · ilk başlangıç 2026-12-08 19:56:13.371574 UTC
+
+[Kafka]
+  mesaj (tekrar dahil)         14,777
+  tekil olay                   14,740
+  üreticinin tekrarı               37
+  geç olay (≥30 s)              4,340   (%29.44; en geç 30.0 dk)
+  gecikmesi > watermark             0   (%0.000)
+  bölüm başına mesaj       {0: 5283, 1: 4225, 2: 5269}  · en dolu/ort 1.07
+  üreticinin gönderdiği        14,740   → Kafka'ya ulaşmayan 0 (%0.000)
+
+[Akış çıktısı · olaylar/]
+  satır                        14,740   (148 yığın)
+  tekil olay                   14,740
+  çıktıdaki tekrar                  0   (0 ise her olay bir kez yazılmış)
+  sayıma girmeyen (kayıp)           0   (Kafka'daki tekil olayın %0.000'i; kart sınırı %0.1)
+
+[A1 uyarı süresi · Kafka'ya varış → S3'te kalıcı]
+  uyarı 44 · p50 2.46 s · p95 5.03 s · p99 5.53 s · en çok 5.53 s · 5 s'yi aşan 3
+
+[A1 pencere] en az bir 10 dk'lık pencerede normal dışına çıkan sensör: 40
+[A2] en az bir kontrolde 'sustu' görünen sensör: 38  (sensor-002, sensor-005, sensor-014, sensor-016, sensor-025, sensor-026, sensor-039, sensor-040, sensor-042, sensor-045, sensor-047, sensor-049, sensor-050, sensor-054, sensor-060)
+
+=== Akış deneyi · çalışma 'wm2-kart' · watermark 2 dk, kartın geç oranı (%1) ===
+ölçüm zamanı 2026-12-08 20:09:33 UTC · watermark 2 dk · ilk başlangıç 2026-12-08 20:03:30.806147 UTC
+
+[Kafka]
+  mesaj (tekrar dahil)         14,822
+  tekil olay                   14,796
+  üreticinin tekrarı               26
+  geç olay (≥30 s)                144   (%0.97; en geç 30.0 dk)
+  gecikmesi > watermark           134   (%0.906)
+  bölüm başına mesaj       {0: 5168, 1: 4238, 2: 5416}  · en dolu/ort 1.10
+  üreticinin gönderdiği        14,796   → Kafka'ya ulaşmayan 0 (%0.000)
+
+[Akış çıktısı · olaylar/]
+  satır                        14,662   (148 yığın)
+  tekil olay                   14,662
+  çıktıdaki tekrar                  0   (0 ise her olay bir kez yazılmış)
+  sayıma girmeyen (kayıp)         134   (Kafka'daki tekil olayın %0.906'i; kart sınırı %0.1)
+  kaybolanların 134'i geç olay; en kısa gecikme 2.1 dk
+
+[A1 uyarı süresi · Kafka'ya varış → S3'te kalıcı]
+  uyarı 57 · p50 2.43 s · p95 4.52 s · p99 4.75 s · en çok 4.75 s · 5 s'yi aşan 0
+
+[A1 pencere] en az bir 10 dk'lık pencerede normal dışına çıkan sensör: 50
+[A2] en az bir kontrolde 'sustu' görünen sensör: 0  ()
+
+=== Akış deneyi · çalışma 'wm2-gec30' · watermark 2 dk, geç oranı 0.3 ===
+ölçüm zamanı 2026-12-08 20:16:50 UTC · watermark 2 dk · ilk başlangıç 2026-12-08 20:10:47.504453 UTC
+
+[Kafka]
+  mesaj (tekrar dahil)         14,794
+  tekil olay                   14,759
+  üreticinin tekrarı               35
+  geç olay (≥30 s)              4,330   (%29.34; en geç 30.0 dk)
+  gecikmesi > watermark         4,109   (%27.841)
+  bölüm başına mesaj       {0: 5278, 1: 4245, 2: 5271}  · en dolu/ort 1.07
+  üreticinin gönderdiği        14,759   → Kafka'ya ulaşmayan 0 (%0.000)
+
+[Akış çıktısı · olaylar/]
+  satır                        10,724   (151 yığın)
+  tekil olay                   10,724
+  çıktıdaki tekrar                  0   (0 ise her olay bir kez yazılmış)
+  sayıma girmeyen (kayıp)       4,035   (Kafka'daki tekil olayın %27.339'i; kart sınırı %0.1)
+  kaybolanların 4,035'i geç olay; en kısa gecikme 2.1 dk
+
+[A1 uyarı süresi · Kafka'ya varış → S3'te kalıcı]
+  uyarı 34 · p50 2.43 s · p95 4.46 s · p99 5.17 s · en çok 5.17 s · 5 s'yi aşan 1
+
+[A1 pencere] en az bir 10 dk'lık pencerede normal dışına çıkan sensör: 36
+[A2] en az bir kontrolde 'sustu' görünen sensör: 31  (sensor-002, sensor-026, sensor-038, sensor-039, sensor-040, sensor-042, sensor-044, sensor-045, sensor-047, sensor-049, sensor-054, sensor-058, sensor-066, sensor-082, sensor-083)
+
