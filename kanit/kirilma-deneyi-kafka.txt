@@ -1,0 +1,63 @@
+=== Akış deneyi · çalışma 'kafka-kirilma' · üretimin 60. saniyesinde kafka durduruldu, 60 s sonra başlatıldı ===
+ölçüm zamanı 2026-12-08 20:37:49 UTC · watermark 30 dk · ilk başlangıç 2026-12-08 20:31:30.393761 UTC
+
+[Kafka]
+  mesaj (tekrar dahil)         14,751
+  tekil olay                   14,729
+  üreticinin tekrarı               22
+  geç olay (≥30 s)                142   (%0.96; en geç 29.9 dk)
+  gecikmesi > watermark             0   (%0.000)
+  bölüm başına mesaj       {0: 5133, 1: 4245, 2: 5373}  · en dolu/ort 1.09
+  üreticinin gönderdiği        14,729   → Kafka'ya ulaşmayan 0 (%0.000)
+
+[Akış çıktısı · olaylar/]
+  satır                         2,896   (30 yığın)
+  tekil olay                    2,896
+  çıktıdaki tekrar                  0   (0 ise her olay bir kez yazılmış)
+  sayıma girmeyen (kayıp)      11,833   (Kafka'daki tekil olayın %80.338'i; kart sınırı %0.1)
+  ⚠️  akış işi henüz yetişmemiş olabilir (bölüm: geride kalan ofset) {0: 4105, 1: 3417, 2: 4328}; biraz bekleyip yeniden çalıştırın
+  kaybolanların 107'i geç olay; en kısa gecikme 0.0 dk
+
+[A1 uyarı süresi · Kafka'ya varış → S3'te kalıcı]
+  uyarı 14 · p50 1.57 s · p95 4.41 s · p99 4.41 s · en çok 4.41 s · 5 s'yi aşan 0
+
+[A1 pencere] en az bir 10 dk'lık pencerede normal dışına çıkan sensör: 47
+[A2] en az bir kontrolde 'sustu' görünen sensör: 0  ()
+
+NOT (K2, 2026-12-08): Yukarıdaki ölçüm Kafka kesintisinden sonra alındı. Kesinti sırasında akış işinin üç
+sorgusundan 'ana' ve 'a2' org.apache.kafka.common.errors.TimeoutException (Timed out waiting for a node assignment.
+Call: describeTopics) ile düştü ve kendiliğinden toparlanmadı; 'a1' Kafka geri gelince devam etti. Süreç ayakta
+kaldığı için düşüş dışarıdan görünmedi. "sayıma girmeyen" satırı bu yüzden KAYIP değil, işlenmemiş olaydır
+(bölümlerde geride kalan ofset: 0: 4105, 1: 3417, 2: 4328; üretici → Kafka kaybı 0). Zaman çizelgesi (UTC):
+20:32:41 docker compose stop kafka · 20:33:41 docker compose start kafka · 20:34:05 kafka healthy.
+Düzeltme: akis_is.py artık bir sorgu düşünce bütün işi hata koduyla durduruyor. Aşağıda iş aynı checkpoint ile
+yeniden başlatıldıktan sonraki ölçüm var.
+
+=== Akış deneyi · çalışma 'kafka-kirilma' · kafka 60 s durduruldu; ana ve a2 sorguları düştü; iş aynı checkpoint ile yeniden başlatıldıktan sonra ===
+ölçüm zamanı 2026-12-08 20:40:54 UTC · watermark 30 dk · ilk başlangıç 2026-12-08 20:31:30.393761 UTC
+
+[Kafka]
+  mesaj (tekrar dahil)         14,751
+  tekil olay                   14,729
+  üreticinin tekrarı               22
+  geç olay (≥30 s)                142   (%0.96; en geç 29.9 dk)
+  gecikmesi > watermark             0   (%0.000)
+  bölüm başına mesaj       {0: 5133, 1: 4245, 2: 5373}  · en dolu/ort 1.09
+  üreticinin gönderdiği        14,729   → Kafka'ya ulaşmayan 0 (%0.000)
+
+[Akış çıktısı · olaylar/]
+  satır                        14,729   (31 yığın)
+  tekil olay                   14,729
+  çıktıdaki tekrar                  0   (0 ise her olay bir kez yazılmış)
+  sayıma girmeyen (kayıp)           0   (Kafka'daki tekil olayın %0.000'i; kart sınırı %0.1)
+
+[A1 uyarı süresi · Kafka'ya varış → S3'te kalıcı]
+  uyarı 50 · p50 200.76 s · p95 333.29 s · p99 363.41 s · en çok 363.41 s · 5 s'yi aşan 36
+
+[A1 pencere] en az bir 10 dk'lık pencerede normal dışına çıkan sensör: 47
+[A2] en az bir kontrolde 'sustu' görünen sensör: 200  (sensor-001, sensor-002, sensor-003, sensor-004, sensor-005, sensor-006, sensor-007, sensor-008, sensor-009, sensor-010, sensor-011, sensor-012, sensor-013, sensor-014, sensor-015)
+
+NOT (K2): Kurtarma ölçümünde A2'nin 200 sensörü "sustu" göstermesi beklenen durumdur: üretici 20:36:41'de bitti,
+iş 20:38:36'da yeniden başladığında 2 dk'dır hiçbir sensörden olay gelmiyordu. Uyarı süresinin uzaması (p99 363 s)
+düşen 'ana' sorgusunun yeniden başlatılmasını bekleyen uyarılardan gelir; olay kaybı yoktur.
+
