@@ -1,0 +1,6 @@
+=== Z6 servis_yukle.py idempotentlik · çalışma 'ana' · 2026-12-08 20:50:16 UTC ===
+Akış durduktan sonra aynı komut art arda iki kez çalıştırıldı (python analiz/servis_yukle.py yukle --calisma ana):
+1. çalıştırma: [20:50:15 UTC]   0.3 s · sensor_durum: 200 sensör (yeni 0, değişen 200) · anomaliler: 69 olay okundu, yeni 12, zaten vardı 57 · toplam belge 11976
+2. çalıştırma: [20:50:15 UTC]   0.2 s · sensor_durum: 200 sensör (yeni 0, değişen 0) · anomaliler: 69 olay okundu, yeni 0, zaten vardı 69 · toplam belge 11976
+İlk yükleme (--toplu-anomaliler ile, akış sürerken): [20:44:35 UTC]   1.0 s · sensor_durum: 200 sensör (yeni 200, değişen 0) · anomaliler: 11913 olay okundu, yeni 11913, zaten vardı 0 · toplam belge 11913
+
