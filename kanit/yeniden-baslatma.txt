@@ -1,0 +1,48 @@
+=== Akış deneyi · çalışma 'yeniden-dur' · akış işi 120. saniyede SIGINT ile durduruldu, 60 s sonra aynı checkpoint ile başlatıldı ===
+ölçüm zamanı 2026-12-08 20:24:28 UTC · watermark 30 dk · ilk başlangıç 2026-12-08 20:18:10.232415 UTC
+
+[Kafka]
+  mesaj (tekrar dahil)         14,771
+  tekil olay                   14,746
+  üreticinin tekrarı               25
+  geç olay (≥30 s)                147   (%1.00; en geç 30.0 dk)
+  gecikmesi > watermark             0   (%0.000)
+  bölüm başına mesaj       {0: 5119, 1: 4258, 2: 5394}  · en dolu/ort 1.10
+  üreticinin gönderdiği        14,746   → Kafka'ya ulaşmayan 0 (%0.000)
+
+[Akış çıktısı · olaylar/]
+  satır                        14,746   (114 yığın)
+  tekil olay                   14,746
+  çıktıdaki tekrar                  0   (0 ise her olay bir kez yazılmış)
+  sayıma girmeyen (kayıp)           0   (Kafka'daki tekil olayın %0.000'i; kart sınırı %0.1)
+
+[A1 uyarı süresi · Kafka'ya varış → S3'te kalıcı]
+  uyarı 61 · p50 2.53 s · p95 49.08 s · p99 75.19 s · en çok 75.19 s · 5 s'yi aşan 11
+
+[A1 pencere] en az bir 10 dk'lık pencerede normal dışına çıkan sensör: 53
+[A2] en az bir kontrolde 'sustu' görünen sensör: 1  (sensor-200)
+
+=== Akış deneyi · çalışma 'yeniden-kill' · spark kapsayıcısı 120. saniyede SIGKILL ile öldürüldü, 60 s sonra aynı checkpoint ile başlatıldı ===
+ölçüm zamanı 2026-12-08 20:31:12 UTC · watermark 30 dk · ilk başlangıç 2026-12-08 20:24:50.301872 UTC
+
+[Kafka]
+  mesaj (tekrar dahil)         14,745
+  tekil olay                   14,716
+  üreticinin tekrarı               29
+  geç olay (≥30 s)                151   (%1.03; en geç 29.9 dk)
+  gecikmesi > watermark             0   (%0.000)
+  bölüm başına mesaj       {0: 5091, 1: 4167, 2: 5487}  · en dolu/ort 1.12
+  üreticinin gönderdiği        14,716   → Kafka'ya ulaşmayan 0 (%0.000)
+
+[Akış çıktısı · olaylar/]
+  satır                        14,716   (112 yığın)
+  tekil olay                   14,716
+  çıktıdaki tekrar                  0   (0 ise her olay bir kez yazılmış)
+  sayıma girmeyen (kayıp)           0   (Kafka'daki tekil olayın %0.000'i; kart sınırı %0.1)
+
+[A1 uyarı süresi · Kafka'ya varış → S3'te kalıcı]
+  uyarı 52 · p50 2.71 s · p95 76.02 s · p99 80.60 s · en çok 80.60 s · 5 s'yi aşan 11
+
+[A1 pencere] en az bir 10 dk'lık pencerede normal dışına çıkan sensör: 48
+[A2] en az bir kontrolde 'sustu' görünen sensör: 0  ()
+
