@@ -21,7 +21,7 @@ Senaryo kartı:
 docker compose exec araclar python araclar/senaryo.py --grup G221210019 --sablon iot
 ```
 
-Toplu veri (ham veri depoya konmaz; aynı grup kodu her seferinde aynı veriyi üretir):
+Toplu veri yalnızca ilk kurulumda, boş IoT öneklerine üretilir. Mevcut veriniz varsa bu komutu atlayın. Üretici önce eski IoT dosyalarını siler ve çalıştırıldığı UTC tarihinden önceki 14 günü kullanır. Ham veri Git deposuna konmaz.
 
 ```bash
 docker compose exec araclar python araclar/uretici.py --grup G221210019 --sablon iot --toplu 3000000 --gun 14
@@ -49,6 +49,26 @@ docker compose exec spark spark-submit is/delta_deney.py kontrol
 ```
 
 Akış hattı, servis deposu ve pano adımları proje ilerledikçe bu bölüme eklenecek.
+
+## K3 ölçek, veri kalitesi ve grafikler
+
+Temiz klonda önce çekirdek servisleri açın. İlk kurulumda iki servis aynı imajı derlerken `bsm461-araclar:2: already exists` hatası çıkarsa `docker compose build araclar` ardından `docker compose up -d --no-build` çalıştırın. Boş S3 için yukarıdaki G221210019/IoT toplu veri adımını bir kez uygulayın. Mevcut S3 verisi için doğrudan ölçümden başlayın.
+
+```bash
+docker compose exec -T araclar python analiz/olcek.py --kaydet
+
+# Mevcut ham pencere için K1 toplu işi henüz çalışmadıysa:
+docker compose exec -T spark spark-submit is/toplu_is.py --explain-dosya /tmp/k3-toplu-plan.txt
+
+docker compose exec -T araclar python analiz/kirli_veri.py --kaydet
+docker compose exec -T araclar python -m venv --system-site-packages /opt/k3-grafik
+docker compose exec -T araclar /opt/k3-grafik/bin/pip install matplotlib==3.9.4
+docker compose exec -T araclar /opt/k3-grafik/bin/python analiz/grafikler.py
+```
+
+Z10, Z1’in aynı UTC penceresi için kaydettiği ham satır ve bayt sayılarını denetler. Karantina ve temiz Parquet sayıları K1’in o pencereye ait çıktılarıyla eşleşmelidir. Kit DuckDB, pandas ve PyArrow içerir. Sanal ortam bu paketleri kullanır; Matplotlib kurulumu araç kapsayıcısı yeniden oluşturulduğunda tekrarlanır. Grafik betiği `s3://islenmis/sonuc/t1/` ve `t2/` altındaki Parquet verisini okur ve `kanit/grafik-1.png`, `kanit/grafik-2.png` dosyalarına yazar. Aynı ölçüm yeniden çalıştırıldığında CSV’ye ikinci kez eklenmez.
+
+Teslim taslakları: [rapor (PDF)](rapor/taslak.pdf), [sunum (PDF)](rapor/sunum.pdf). Düzenlenebilir kaynaklar [rapor](rapor/taslak.html) ve [sunum](rapor/sunum.html) dosyalarıdır.
 
 ## Klasörler
 

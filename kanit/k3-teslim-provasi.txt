@@ -1,0 +1,72 @@
+BSM461 · K3 teslim öncesi çalıştırma provası · 8 Aralık 2026
+Grup G221210019 · şube 1 · IoT
+
+Başlangıç
+GitHub main temiz klonu: 27dc6cb7d5b845c691ecdbf213fd3460a4ab7b1c.
+Commit bekleyen README, üç analiz betiği ve ekip CSV'si prova klonuna kopyalandı.
+Mevcut Compose projesi bsm461; test projesi k3prova-efrmyz. İmajlar yerel
+önbellekten kullanıldı. Test projesinin ağ, Kafka, S3 ve Ivy birimleri yeni
+oluşturuldu. 9092, 8333 ve 4040 mevcut ortamda kullanımdaydı. Yalnızca prova
+klonunda sabit container adları ve dogrula.sh içindeki ad denetimi yeni projeye
+uyarlandı; test servisleri host portu yayımlamadı. Servisler Compose ağı
+üzerinden konuştu. Üretimden hemen önce ham kovasında iot/ ve boyut/iot/
+önekleri boştu.
+
+README çekirdek adımları
+  docker compose up -d                          geçti (Kafka ve S3 healthy)
+  ./dogrula.sh --tam                            geçti
+    Kafka yaz/oku, S3 yaz/oku, DuckDB Parquet yaz/oku.
+    Spark: S3 üzerinde 1000 satır; Delta 2 sürüm, sürüm 0'da 1000 satır;
+    Kafka doğrulama konusunda 1 mesaj okundu.
+  senaryo.py --grup G221210019 --sablon iot    geçti (kartla birebir eşleşti)
+  uretici.py --grup G221210019 --sablon iot --toplu 3000000 --gun 14
+                                                 geçti (6.082 tekrar dahil)
+  spark-submit is/toplu_is.py                    geçti (T1 ve T2 Parquet yazıldı)
+  python analiz/olcek.py --kaydet                geçti (test CSV'sinde +21 satır)
+  python analiz/kirli_veri.py --kaydet           geçti (test CSV'sinde +11 satır)
+  python -m venv --system-site-packages /opt/k3-grafik
+  /opt/k3-grafik/bin/pip install matplotlib==3.9.4
+  /opt/k3-grafik/bin/python analiz/grafikler.py  geçti (iki PNG)
+
+Kapsam ve sayım kontrolü
+Teslim penceresi 23 Kasım–6 Aralık UTC; 14 dosya, 430.648.356 B.
+Prova penceresi 24 Kasım–7 Aralık UTC; 14 dosya, 430.649.082 B.
+Z1, tarih bölümlerini ve fiziksel satırları ölçtü. Z10, aynı grubun, UTC
+penceresinin ve S3 kaynağının Z1 satırlarından toplam satır ve baytı doğruladı.
+Negatif kontrol: yalnız eski teslim penceresinin Z1 satırlarını içeren geçici
+CSV ile aynı prova verisini ölçen Z10 beklenen hatayla durdu:
+“Ham kapsam Z1 ile uyuşmuyor.” Prova CSV’si bu kontrolde değiştirilmedi.
+DuckDB: 3.034 eksik + 2.851 açık null = 5.885 karantina. Kesişim 0.
+6.082 ham fazladan kopyanın 13'ü karantinada, 6.069'u sağlam kayıtlarda.
+Spark ve DuckDB: 3.000.000 = 5.885 + 6.069 + 2.988.046 satır.
+T1 bir Parquet / 168 satır; T2 bir Parquet / 200 satır. İki özette de
+2.988.046 temiz olay ve 11.907 anomali. Bu değerler yalnız prova penceresinindir.
+
+K2 akış / servis / pano: ekip girdisi bekliyor. Güncel main'de kit iskeleti
+ve isteğe bağlı servis profilleri var. K2'nin proje sorguları, yükleyicisi,
+pano komutları ve kesinti/geç olay günlükleri bulunmuyor.
+
+Teslim CSV'si SHA-256: 03edd26f9724a190ccaa6b341dd387e97cba5487838aede01d424d9427a7a0bf
+
+Özgün teslim verisinde ayrı, salt okunur K3 kontrolü (prova CSV'sine ait değildir)
+Ana ortam: bsm461. Z1 yeniden okuması: 3.000.000 satır, 430.648.356 B.
+K1 is/bicim_olcum.py içindeki yedi günlük analiz sorgusu Spark ile
+s3a://ham/iot/ üzerinde çalıştırıldı (bölge bazında avg(sicaklik), max(titresim)).
+Önce son tarih alındı, ardından tarih >= date_sub(son_tarih, 6) uygulandı.
+formatlı plan ve input_file_name() ile eşleşen dosya kontrolü:
+PartitionFilters: [isnotnull(tarih#6), (tarih#6 >= 2026-11-30)]
+ReadSchema: struct<bolge:string,sicaklik:double,titresim:double>
+SON_GUN 2026-12-06 TUM_DOSYA 14 ESLESEN_DOSYA 7
+
+README'deki ek K1 işlerinin prova klonundaki durumu
+Biçim karşılaştırması geçti; üç kodek ve JSON sorguları tamamlandı.
+Broadcast açık ve kapalı toplu işler geçti. UI'yi açık tutan 180 s bekleme
+etkinleştirilmedi. Önbellek karşılaştırması üçer koşuda tamamlandı.
+Delta deney hazırlığı geçti. İki yazıcıda otomatik SIGINT 10 s sonra
+tetiklendi. İlk prova sarmalayıcısı Delta süreci sonlandıktan sonra ek bir
+“yazma kesildi” satırı beklediğinden durdu; SIGINT zamanı günlükte vardı.
+Parquet yazıcısı SIGINT ile 130 döndürdü. Bağımsız kontrol tamamlandı:
+Delta sürüm 1'de 2.988.046 satır okundu; Parquet'te 3 dosya ve _temporary
+kaldı, UNABLE_TO_INFER_SCHEMA nedeniyle satır sayısı ölçülemedi.
+Bu 10 s provası, rapordaki K1'in 7 Aralık tarihli 12 s / 30 s deneylerinden ayrıdır.
+Test servisleri durduruldu; ana servisler çalışıyor. Veri birimleri korundu.
