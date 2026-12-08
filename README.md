@@ -48,7 +48,42 @@ docker compose exec spark spark-submit is/delta_deney.py yaz --bicim parquet   #
 docker compose exec spark spark-submit is/delta_deney.py kontrol
 ```
 
-Akış hattı, servis deposu ve pano adımları proje ilerledikçe bu bölüme eklenecek.
+### Bölümleme ve akış hattı (Z3, Z8)
+
+```bash
+# Z3: aday anahtarlar (sensor_id, bolge, tarih), Spark ve Kafka bölümleyicisiyle dağılım, tuzlama, tekrarlar
+docker compose exec spark spark-submit is/sicak_nokta.py --makine "<makine bilgisi>" --kaydet
+
+# Z8: konuyu kendi bölüm sayımızla yeniden oluştur (gerekçesi raporun 8. bölümünde)
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic sensorler
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic sensorler --partitions <bölüm sayısı>
+
+# Akış işi (1. terminal): "hazır" yazısını bekleyin. Çıktı s3a://islenmis/akis/iot/<calisma>/
+docker compose exec spark spark-submit is/akis_is.py --calisma ana
+# Üretici (2. terminal)
+docker compose exec araclar python araclar/uretici.py --grup G221210019 --sablon iot --hiz 50
+
+# Deney sayımı: Kafka'daki olaylar ile akış çıktısı (kayıp, tekrar, uyarı süresi)
+docker compose exec spark spark-submit is/akis_deney.py --calisma ana --gonderilen <üreticinin toplamı>
+```
+
+Her deney yeni bir `--calisma` adıyla ve yeniden oluşturulmuş konuyla çalışır. Aynı adla yeniden başlatılan iş
+checkpoint'ten devam eder.
+
+### Servis deposu ve pano (Z6, Z9)
+
+```bash
+docker compose --profile servis up -d                       # MongoDB (mongodb://localhost:27017)
+
+# Z6: akış çıktısını MongoDB'ye yükle (upsert; tekrar çalıştırmak sonucu değiştirmez). Akış çalışırken --surekli 30
+docker compose exec araclar python analiz/servis_yukle.py yukle --calisma ana --toplu-anomaliler
+# Z6: erişim desenleri, 1.000 sorgunun p50/p99'u, indeksli / indekssiz
+docker compose exec araclar python analiz/servis_yukle.py olc --indeks-karsilastir --makine "<makine bilgisi>" --kaydet
+
+# Z9: pano bilgisayardaki Python ile (30 s'de bir yenilenir, kanit/pano.png'ye de yazar)
+python3 -m pip install -r analiz/requirements.txt
+python3 analiz/pano.py
+```
 
 ## K3 ölçek, veri kalitesi ve grafikler
 
