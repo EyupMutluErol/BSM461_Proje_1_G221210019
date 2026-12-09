@@ -1,0 +1,27 @@
+=== Watermark örnek olayları · çalışma 'wm2-ornek' · watermark 2 dk ===
+Kafka'daki mesaj 8,850 · sayılan 8,745 · sayılmayan 105 (üreticinin tekrarları dahil; tekrarın ikinci kopyası da 'sayılmayan'dır)
+Tahmini yığın, sayılan olayların 80.0%'inde gerçek yığınla aynı; sayılmayanların 89/105'inde olay zamanı o yığının watermark'ından eski.
+Watermark = olayın okunduğu yığından önceki yığınlarda görülen en büyük olay zamanı − watermark süresi (yaklaşık).
+
+grup               sensör       olay zamanı  Kafka varış  gecikme  yığın   işlenme  etkin watermark  sayıldı mı
+zamanında          sensor-004      08:27:33     08:27:33    0.0dk     50  08:27:35         08:25:32        evet
+zamanında          sensor-145      08:27:33     08:27:33    0.0dk     50  08:27:35         08:25:32        evet
+zamanında          sensor-030      08:27:33     08:27:33    0.0dk     50  08:27:35         08:25:32        evet
+zamanında          sensor-040      08:27:33     08:27:33    0.0dk     50  08:27:35         08:25:32        evet
+geç ama sayıldı    sensor-096      08:26:25     08:28:17    1.9dk     72  08:28:18         08:26:15        evet
+geç ama sayıldı    sensor-166      08:26:45     08:28:35    1.8dk     82  08:28:38         08:26:34        evet
+geç ama sayıldı    sensor-164      08:26:29     08:28:05    1.6dk     66  08:28:06         08:26:03        evet
+geç ama sayıldı    sensor-094      08:25:57     08:27:18    1.4dk     43  08:27:22         08:25:17        evet
+geç, atıldı        sensor-189      08:25:22     08:27:44    2.4dk     56  08:27:46         08:25:43       HAYIR
+geç, atıldı        sensor-182      08:23:37     08:26:20    2.7dk     13  08:26:21         08:24:17       HAYIR
+geç, atıldı        sensor-032      08:23:16     08:26:27    3.2dk     17  08:26:28         08:24:25       HAYIR
+geç, atıldı        sensor-161      08:23:23     08:26:46    3.4dk     27  08:26:48         08:24:45       HAYIR
+
+Geç (≥30 s) olay: 98 · sayılan 9 · atılan 89 · atılanların en kısa gecikmesi 2.4 dk, sayılan geçlerin en uzun gecikmesi 1.9 dk
+
+NOT (K2): Bu kısa deney yalnızca olay düzeyinde örnek göstermek için yapıldı (watermark 2 dk, kartın geç oranı,
+üretici --hiz 50 --sure 180, üreticinin gönderdiği 8.834 olay). Sayıları olcumler.csv'ye yazılmadı; watermark
+kararının ölçümleri kanit/watermark-deneyi.txt'deki dört 5 dakikalık deneydir. Sayılmayan 105 mesajın 89'u
+watermark yüzünden atılan geç olaydır; kalan 16'sı üreticinin aynı olayı ikinci kez göndermesidir
+(Kafka'da 8.850 mesaj − 8.834 gönderilen olay = 16), tekrar ayıklama onları bilerek bir kez sayar.
+
