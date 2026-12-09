@@ -1,0 +1,28 @@
+=== Kafka kesintisi · üretilmiş ama işlenmemiş olay (lag) · çalışma 'kafka-kirilma' ===
+Kaynak: akış çıktısındaki her olayın Kafka zaman damgası (üreticinin oluşturma anı) ve yazıldığı yığının
+başlangıç anı. Kesinti sırasında üretilen olaylar üreticinin belleğinde bekleyip Kafka açılınca yazıldı;
+'üretilen' sütunu bu yüzden 'Kafka'ya yazılan' değil 'üreticinin oluşturduğu' olaydır.
+saat (UTC)  üretilen  işlenen    lag   b0 lag  b1 lag  b2 lag
+  20:31:30         0        0      0        0       0       0
+  20:32:00       934      835     99       34      31      34
+  20:32:30     2,404    2,307     97       36      27      34
+  20:32:41  ── kafka durduruldu (docker compose stop kafka) ──
+  20:33:00     3,884    2,896    988      345     288     355
+  20:33:30     5,357    2,896  2,461      841     722     898
+  20:33:41  ── kafka başlatıldı (docker compose start kafka) ──
+  20:34:00     6,784    2,896  3,888    1,306   1,142   1,440
+  20:34:05  ── kafka healthy ──
+  20:34:30     8,257    2,896  5,361    1,830   1,550   1,981
+  20:35:00     9,718    2,896  6,822    2,339   1,977   2,506
+  20:35:30    11,197    2,896  8,301    2,878   2,386   3,037
+  20:36:00    12,670    2,896  9,774    3,411   2,797   3,566
+  20:36:30    14,138    2,896 11,242    3,902   3,228   4,112
+  20:36:41  ── üretici bitti ──
+  20:37:00    14,729    2,896 11,833    4,096   3,411   4,326
+  20:37:30    14,729    2,896 11,833    4,096   3,411   4,326
+  20:38:00    14,729    2,896 11,833    4,096   3,411   4,326
+  20:38:30    14,729    2,896 11,833    4,096   3,411   4,326
+  20:38:36  ── akış işi aynı checkpoint ile yeniden başlatıldı ──
+  20:39:00    14,729   14,729      0        0       0       0
+Son durum: 14,729 olayın hepsi işlendi (lag 0).
+
