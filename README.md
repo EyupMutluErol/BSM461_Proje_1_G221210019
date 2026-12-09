@@ -65,6 +65,10 @@ docker compose exec araclar python araclar/uretici.py --grup G221210019 --sablon
 
 # Deney sayımı: Kafka'daki olaylar ile akış çıktısı (kayıp, tekrar, uyarı süresi)
 docker compose exec spark spark-submit is/akis_deney.py --calisma ana --gonderilen <üreticinin toplamı>
+
+# Olay düzeyinde iz: kesinti boyunca lag çizelgesi; watermark örnek satırları (konu yeniden oluşturulmadan)
+docker compose exec spark spark-submit is/akis_iz.py lag --calisma <calisma> --olay "SS:DD:ss açıklama"
+docker compose exec spark spark-submit is/akis_iz.py watermark --calisma <calisma>
 ```
 
 Her deney yeni bir `--calisma` adıyla ve yeniden oluşturulmuş konuyla çalışır. Aynı adla yeniden başlatılan iş
