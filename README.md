@@ -7,13 +7,26 @@ Kitin kendi belgeleri: [KIT-README.md](KIT-README.md).
 
 ## Sıfırdan çalıştırma
 
-Gereksinim: Docker Desktop, Docker'a en az 5 GB bellek.
+Gereksinim: Docker Desktop, Docker'a en az 5 GB bellek, en az 5 GB boş disk, internet (ilk çalıştırmada imaj ve
+kütüphane indirilir). Pano için bilgisayarda Python 3.9 veya üstü. Komutlar depo kökünde, aşağıdaki sırayla çalıştırılır.
+
+**Aynı makinede ikinci bir klon:** proje adı (`bsm461`) ve kapsayıcı adları `docker-compose.yml` içinde sabittir; ikinci
+klon varsayılan olarak aynı veri birimlerini kullanır ve üretici oradaki IoT verisini siler. Ayrı kurulum için önce
+eski klonda `docker compose --profile servis down` (`-v` olmadan; veri durur), sonra yeni klonun her terminalinde
+`export COMPOSE_PROJECT_NAME=bsm461prova` çalıştırın.
+
+Komutlardaki `--kaydet` ve bazı betikler `kanit/` altındaki izlenen dosyaların üzerine yazar veya satır ekler. Yalnızca
+deniyorsanız bu değişiklikleri commit etmeyin.
 
 ```bash
 docker compose up -d
 ./dogrula.sh --tam     # PowerShell: docker compose exec araclar python araclar/dogrula.py
                        #             docker compose exec spark spark-submit is/dogrula_spark.py
 ```
+
+`--tam` ilk seferde Spark kütüphanelerini indirdiği için birkaç dakika sürer. `up -d` sırasında
+`bsm461-araclar:2: already exists` hatası çıkarsa `docker compose build araclar`, ardından
+`docker compose up -d --no-build` çalıştırın.
 
 Senaryo kartı:
 
@@ -29,12 +42,17 @@ docker compose exec araclar python araclar/uretici.py --grup G221210019 --sablon
 
 ### Toplu hat (Z2, Z5, Z7)
 
+`<makine bilgisi>` yerine ölçüm yaptığınız makineyi yazın, ör. `"Apple M1 8 çekirdek, 16 GB RAM"`. İlk iki `toplu_is.py`
+komutu hattın kendisidir; `bicim_olcum.py`, `performans_olcum.py` ve `delta_deney.py` ölçüm ve deneydir, sistemi
+ayağa kaldırmak için gerekmez.
+
 ```bash
 # Z2: ham JSON ile Parquet (snappy, zstd, gzip) karşılaştırması, sonuçlar kanit/olcumler.csv'ye
 docker compose exec spark spark-submit is/bicim_olcum.py --makine "<makine bilgisi>" --kaydet
 
 # Z5: temizleme (kirli kayıtlar s3a://islenmis/iot_karantina/'ya), sensorler.csv join'i, T1 ve T2
-#     T2 planı kanit/explain-1.txt'ye yazılır; iş bitince Spark UI 180 s açık kalır (http://localhost:4040)
+#     T2 planı kanit/explain-1.txt'ye yazılır; iş bitince Spark UI 180 s açık kalır (http://localhost:4040).
+#     Komut bu süre boyunca dönmez; UI'a bakmayacaksanız --ui-bekle 180 yazmayın.
 docker compose exec spark spark-submit is/toplu_is.py --ui-bekle 180
 docker compose exec spark spark-submit is/toplu_is.py --yayin-kapali --explain-dosya /kit/kanit/explain-2.txt
 
@@ -54,21 +72,24 @@ docker compose exec spark spark-submit is/delta_deney.py kontrol
 # Z3: aday anahtarlar (sensor_id, bolge, tarih), Spark ve Kafka bölümleyicisiyle dağılım, tuzlama, tekrarlar
 docker compose exec spark spark-submit is/sicak_nokta.py --makine "<makine bilgisi>" --kaydet
 
-# Z8: konuyu kendi bölüm sayımızla yeniden oluştur (gerekçesi raporun 8. bölümünde)
-docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic sensorler
-docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic sensorler --partitions <bölüm sayısı>
+# Z8: konuyu 3 bölümle yeniden oluştur (deneylerdeki değer). --if-exists: temiz kurulumda konu henüz yoktur
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --if-exists --topic sensorler
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic sensorler --partitions 3
 
-# Akış işi (1. terminal): "hazır" yazısını bekleyin. Çıktı s3a://islenmis/akis/iot/<calisma>/
+# Akış işi (1. terminal): "hazır" yazısını bekleyin ve açık bırakın. Çıktı s3a://islenmis/akis/iot/ana/
 docker compose exec spark spark-submit is/akis_is.py --calisma ana
-# Üretici (2. terminal)
-docker compose exec araclar python araclar/uretici.py --grup G221210019 --sablon iot --hiz 50
+# Üretici (2. terminal): 60 s olay gönderir, sonunda "✓ toplam N olay" yazar
+docker compose exec araclar python araclar/uretici.py --grup G221210019 --sablon iot --hiz 50 --sure 60
+# Üretici bitince ~30 s bekleyin, sonra 1. terminalde Ctrl+C ile akış işini durdurun.
 
-# Deney sayımı: Kafka'daki olaylar ile akış çıktısı (kayıp, tekrar, uyarı süresi)
-docker compose exec spark spark-submit is/akis_deney.py --calisma ana --gonderilen <üreticinin toplamı>
+# Deney sayımı: Kafka'daki olaylar ile akış çıktısı (kayıp, tekrar, uyarı süresi).
+# 2946 yerine üreticinin yazdığı toplamı noktasız girin ("2.946" → 2946)
+docker compose exec spark spark-submit is/akis_deney.py --calisma ana --gonderilen 2946
 
-# Olay düzeyinde iz: kesinti boyunca lag çizelgesi; watermark örnek satırları (konu yeniden oluşturulmadan)
-docker compose exec spark spark-submit is/akis_iz.py lag --calisma <calisma> --olay "SS:DD:ss açıklama"
-docker compose exec spark spark-submit is/akis_iz.py watermark --calisma <calisma>
+# Olay düzeyinde iz: lag çizelgesi ve watermark örnek satırları (konu yeniden oluşturulmadan).
+# Kesinti deneyinde lag komutuna olay anlarını ekleyin: --olay "20:32:41 kafka durduruldu"
+docker compose exec spark spark-submit is/akis_iz.py lag --calisma ana
+docker compose exec spark spark-submit is/akis_iz.py watermark --calisma ana
 ```
 
 Her deney yeni bir `--calisma` adıyla ve yeniden oluşturulmuş konuyla çalışır. Aynı adla yeniden başlatılan iş
@@ -77,7 +98,7 @@ checkpoint'ten devam eder.
 ### Servis deposu ve pano (Z6, Z9)
 
 ```bash
-docker compose --profile servis up -d                       # MongoDB (mongodb://localhost:27017)
+docker compose --profile servis up -d                       # MongoDB (mongodb://localhost:27017); ilk seferde ~1 GB imaj iner
 
 # Z6: akış çıktısını MongoDB'ye yükle (upsert; tekrar çalıştırmak sonucu değiştirmez). Akış çalışırken --surekli 30
 docker compose exec araclar python analiz/servis_yukle.py yukle --calisma ana --toplu-anomaliler
@@ -85,18 +106,23 @@ docker compose exec araclar python analiz/servis_yukle.py yukle --calisma ana --
 docker compose exec araclar python analiz/servis_yukle.py olc --indeks-karsilastir --makine "<makine bilgisi>" --kaydet
 
 # Z9: pano bilgisayardaki Python ile (30 s'de bir yenilenir, kanit/pano.png'ye de yazar)
+python3 -m venv ~/.venv-bsm461 && source ~/.venv-bsm461/bin/activate   # PowerShell: python -m venv $HOME\.venv-bsm461; & $HOME\.venv-bsm461\Scripts\Activate.ps1
 python3 -m pip install -r analiz/requirements.txt
-python3 analiz/pano.py
+python3 analiz/pano.py                                      # pencereyi kapatınca biter; tek görüntü için --bir-kez
 ```
+
+Panonun alttaki iki grafiği yalnızca son 1 saatin anomalilerini gösterir. Akış bir saatten önce durduysa “son 1 saatte
+anomali yok” yazması normaldir; dolu grafik için akış ve üretici çalışırken `servis_yukle.py yukle --calisma ana --surekli 30`
+kullanın.
 
 ## K3 ölçek, veri kalitesi ve grafikler
 
-Temiz klonda önce çekirdek servisleri açın. İlk kurulumda iki servis aynı imajı derlerken `bsm461-araclar:2: already exists` hatası çıkarsa `docker compose build araclar` ardından `docker compose up -d --no-build` çalıştırın. Boş S3 için yukarıdaki G221210019/IoT toplu veri adımını bir kez uygulayın. Mevcut S3 verisi için doğrudan ölçümden başlayın.
+Önkoşul: servisler açık ve S3'te toplu veri var (yukarıdaki adımlar).
 
 ```bash
 docker compose exec -T araclar python analiz/olcek.py --kaydet
 
-# Mevcut ham pencere için K1 toplu işi henüz çalışmadıysa:
+# Yalnızca toplu_is.py bu ham veri için henüz çalışmadıysa (yukarıdaki sırayı izlediyseniz atlayın):
 docker compose exec -T spark spark-submit is/toplu_is.py --explain-dosya /tmp/k3-toplu-plan.txt
 
 docker compose exec -T araclar python analiz/kirli_veri.py --kaydet

@@ -70,3 +70,41 @@ Delta sürüm 1'de 2.988.046 satır okundu; Parquet'te 3 dosya ve _temporary
 kaldı, UNABLE_TO_INFER_SCHEMA nedeniyle satır sayısı ölçülemedi.
 Bu 10 s provası, rapordaki K1'in 7 Aralık tarihli 12 s / 30 s deneylerinden ayrıdır.
 Test servisleri durduruldu; ana servisler çalışıyor. Veri birimleri korundu.
+
+=== K3 README sıfırdan çalıştırma provası · 2026-12-10 ===
+Ortam: macOS (Apple Silicon), Docker 28.4.0, GitHub main 5343db1 temiz klon.
+Ayrı kurulum: eski kurulum "docker compose --profile servis down" (-v yok); klonda COMPOSE_PROJECT_NAME=bsm461prova,
+birimler bsm461prova_*. İmaj bsm461-araclar:2 makinede hazırdı (imaj derlemesi sınanmadı).
+Komutlar -T ile, terminalsiz çalıştırıldı.
+
+Adım                                                      Sonuç    Süre / gözlem
+docker compose up -d                                      geçti
+./dogrula.sh --tam                                        geçti    155 s
+senaryo.py                                                geçti
+uretici.py --toplu 3000000 --gun 14                       geçti    31 s; 6.070 tekrar
+toplu_is.py --ui-bekle 180                                geçti    220 s (180 s bekleme dahil)
+toplu_is.py --yayin-kapali                                geçti    42 s
+olcek.py --kaydet                                         geçti
+toplu_is.py --explain-dosya /tmp/...                      geçti    47 s
+kirli_veri.py --kaydet                                    geçti    karantina 5.943, tekrar 6.057, temiz 2.988.000
+Matplotlib sanal ortamı + grafikler.py                    geçti
+kafka-topics --delete (konu yokken)                       HATA     "Topic ... does not exist" → README'ye --if-exists
+kafka-topics --create --partitions 3                      geçti
+akis_is.py + uretici.py --hiz 50 --sure 60                geçti    2.946 olay
+akis_deney.py --gonderilen 2946                           geçti    kayıp 0, tekrar 0, uyarı p99 3,98 s
+akis_iz.py lag / watermark                                geçti    --olay olmadan da çalışıyor
+docker compose --profile servis up -d                     geçti    4289 s; neredeyse tamamı mongo:7.0 indirmesi
+servis_yukle.py yukle --toplu-anomaliler                  geçti    11.862 anomali belgesi
+servis_yukle.py olc --indeks-karsilastir                  geçti    dört desen p99 < 1 ms
+pip install -r analiz/requirements.txt (yeni venv, 3.9.6) geçti
+pano.py (45 s açık)                                       geçti    son 1 saat grafikleri boş (akış >1 saat önce durmuştu)
+
+Atlananlar: bicim_olcum.py, performans_olcum.py (uzun performans ölçümü), delta_deney.py (Ctrl+C gerektiriyor),
+sicak_nokta.py (prova kapsamında değildi).
+Sapmalar: İlk akış denemesinde konu komutları provayı yürüten kabuktaki bir hata yüzünden çalışmadı; prova
+deposundaki akış çıktısı ve checkpoint silinip adım tekrarlandı. Akış işi Ctrl+C yerine SIGINT (pkill) ile
+durduruldu; durma iletisinden sonra akis_is.py "Cannot call methods on a stopped SparkContext" izi bastı.
+--if-exists'li silme komutu prova sonrasında eski kurulumda, var olmayan bir konu adıyla sınandı (çıkış 0).
+README'ye eklenen COMPOSE_PROJECT_NAME ve venv notları bu provadaki adımlara dayanır.
+Prova sonunda "docker compose -p bsm461prova --profile servis down -v"; bsm461_* birimleri korundu, eski kurulum
+yeniden açıldı ve ./dogrula.sh geçti. Prova klonunda üretilen kanit/ dosyaları commit edilmedi.
