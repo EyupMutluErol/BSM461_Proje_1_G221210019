@@ -229,3 +229,42 @@ tarih,kim,bilesen,olcum,kosul,tekrar,deger,birim,not
 2026-12-08,K2,Z6,P2 son 1 saatte bölge Y'deki anomaliler p50,"MongoDB 7, araclar kapsayıcısından pymongo, 1000 sorgu, anomaliler 11976 belge, indekssiz",1000,3.027,ms,"Apple M1 8 çekirdek, 16 GB RAM, Docker 7.7 GB, macOS 26.5; en çok 95.71 ms"
 2026-12-08,K2,Z6,P2 son 1 saatte bölge Y'deki anomaliler p99,"MongoDB 7, araclar kapsayıcısından pymongo, 1000 sorgu, anomaliler 11976 belge, indekssiz",1000,4.723,ms,"Apple M1 8 çekirdek, 16 GB RAM, Docker 7.7 GB, macOS 26.5; en çok 95.71 ms"
 2026-12-08,K2,Z6,P2 incelenen belge (indekssiz),"MongoDB 7, araclar kapsayıcısından pymongo, 1000 sorgu, anomaliler 11976 belge",1,11976,belge,"Apple M1 8 çekirdek, 16 GB RAM, Docker 7.7 GB, macOS 26.5; dönen 11; koleksiyon taraması"
+2026-12-08,K3,Z10,T1 en yüksek bölge-saat ortalama sıcaklığı,"G221210019 iot, 2026-11-23..2026-12-06 UTC, T1/T2 toplu çıktıları",1,36.03,°C,"kanit/grafik-1.png; Güneydoğu, saat 15 (TR)"
+2026-12-10,K3,Z10,T1 bölge-saat hücresi,"G221210019 iot, 2026-11-23..2026-12-06 UTC, T1/T2 toplu çıktıları",1,168,adet,türetildi: 7 bölge × 24 saat; eksenler kanit/grafik-1.png
+2026-12-08,K3,Z10,T2 en yüksek anomali sıklığı,"G221210019 iot, 2026-11-23..2026-12-06 UTC, T1/T2 toplu çıktıları",1,2.466,%,kanit/grafik-2.png; sensor-096
+2026-12-08,K3,Z10,T2 en yüksek ortancaya göre tahmini kayıp,"G221210019 iot, 2026-11-23..2026-12-06 UTC, T1/T2 toplu çıktıları",1,28.40,%,kanit/grafik-2.png; sensor-068
+2026-12-07,K1,Z5,sensor-096 anomali sayısı,"toplu_is.py, 3.000.000 ham satır, temiz veri",1,372,olay,kanit/toplu-is-cikti.txt
+2026-12-07,K1,Z5,sensor-096 olay sayısı,"toplu_is.py, 3.000.000 ham satır, temiz veri",1,15088,olay,kanit/toplu-is-cikti.txt
+2026-12-07,K1,Z5,ortanca sensör olay sayısı,"toplu_is.py, 3.000.000 ham satır, temiz veri",1,15190,olay,kanit/toplu-is-cikti.txt
+2026-12-10,K3,Z10,toplam anomali,"toplu_is.py, 3.000.000 ham satır, temiz veri",1,11755,olay,türetildi: modele göre anomali toplamı 2202 + 2036 + 1954 + 1540 + 4023; kanit/toplu-is-cikti.txt
+2026-12-07,K1,Z5,11. aşama girdi,"toplu_is.py, Spark UI",1,410.7,MiB,kanit/spark-ui-1.png
+2026-12-07,K1,Z5,11. aşama shuffle yazma,"toplu_is.py, Spark UI",1,103.2,MiB,kanit/spark-ui-1.png
+2026-12-07,K1,Z5,13. aşama shuffle okuma,"toplu_is.py, Spark UI",1,103.2,MiB,kanit/spark-ui-1.png
+2026-12-07,K1,Z5,11. aşama görev sayısı,"toplu_is.py, Spark UI",1,14,görev,kanit/spark-ui-1.png
+2026-12-07,K1,Z5,görev süresi en düşük,"toplu_is.py, Spark UI görev özeti, 14 görev",1,2,s,kanit/spark-ui-2.png
+2026-12-07,K1,Z5,görev süresi ortanca,"toplu_is.py, Spark UI görev özeti, 14 görev",1,11,s,kanit/spark-ui-2.png
+2026-12-07,K1,Z5,görev süresi en yüksek,"toplu_is.py, Spark UI görev özeti, 14 görev",1,11,s,kanit/spark-ui-2.png
+2026-12-07,K1,Z5,görev girdisi en düşük,"toplu_is.py, Spark UI görev özeti, 14 görev",1,29.3,MiB,kanit/spark-ui-2.png
+2026-12-07,K1,Z5,görev girdisi en yüksek,"toplu_is.py, Spark UI görev özeti, 14 görev",1,29.3,MiB,kanit/spark-ui-2.png
+2026-12-07,K1,Z5,disk spill ortanca,"toplu_is.py, Spark UI görev özeti, 14 görev",1,6.6,MiB,kanit/spark-ui-2.png
+2026-12-07,K1,Z7,Delta eklenen gün satırı,14. gün append,1,213423,satır,kanit/kirilma-deneyi-delta.txt
+2026-12-07,K1,Z7,çıplak Parquet dosya sayısı,kesinti öncesi,1,82,dosya,kanit/kirilma-deneyi-delta.txt
+2026-12-07,K1,Z7,Delta klasöründe Parquet dosyası,overwrite 12. saniyede SIGINT sonrası,1,95,dosya,kanit/kirilma-deneyi-delta.txt
+2026-12-07,K1,Z7,Delta güncel sürümünün kullandığı dosya,overwrite 30. saniyede SIGINT sonrası,1,95,dosya,kanit/kirilma-deneyi-delta.txt
+2026-12-07,K1,Z7,Delta klasöründe Parquet dosyası,overwrite 30. saniyede SIGINT sonrası,1,106,dosya,kanit/kirilma-deneyi-delta.txt
+2026-12-10,K3,Z7,Delta yarım yazmadan artakalan dosya,overwrite 30. saniyede SIGINT sonrası,1,11,dosya,türetildi: 106 − 95; kanit/kirilma-deneyi-delta.txt
+2026-12-07,K1,Z7,çıplak Parquet klasöründe kalan dosya,overwrite 30. saniyede SIGINT sonrası,1,7,dosya,kanit/kirilma-deneyi-delta.txt
+2026-12-08,K3,Z2,toplam günlük dosya,"son 7 gün sorgusu, s3a://ham/iot/, son gün 2026-12-06",1,14,dosya,kanit/k3-teslim-provasi.txt
+2026-12-08,K3,Z2,sorguya sonuç sağlayan dosya,"son 7 gün sorgusu, s3a://ham/iot/, son gün 2026-12-06",1,7,dosya,kanit/k3-teslim-provasi.txt
+2026-12-10,K3,Z2,zstd / JSON boyut oranı,"3.000.000 satır, 14 gün",1,7.989,%,türetildi: 34.4 / 430.6 × 100
+2026-12-10,K3,Z2,gzip ile zstd boyut farkı (zstd daha büyük),"3.000.000 satır, 14 gün",1,0.6,MB,türetildi: 34.4 − 33.8
+2026-12-10,K3,Z5,önbellekle kazanılan ortalama süre,"toplu_is.py, 3 tekrar ortalamaları",1,26.9,s,türetildi: 134.7 − 107.8
+2026-12-10,K3,Z1,günlük ham hacim (TB),100×,1,2.481,TB/gün,türetildi: 2480.53453056 GB / 1000
+2026-12-10,K3,Z1,ham saklama hacmi (PB),"100×, 1095 gün",1,2.716,PB,türetildi: 2716.185310963 TB / 1000
+2026-12-08,K2,Z11,lag · kesinti öncesi (20:32:00),"akış, çalışma kafka-kirilma, kafka 60 s durduruldu, watermark 30 dk",1,99,olay,kanit/kirilma-deneyi-kafka-lag.txt
+2026-12-08,K2,Z11,lag · kesinti öncesi (20:32:30),"akış, çalışma kafka-kirilma, kafka 60 s durduruldu, watermark 30 dk",1,97,olay,kanit/kirilma-deneyi-kafka-lag.txt
+2026-12-08,K2,Z11,lag · broker kapalı (20:33:00),"akış, çalışma kafka-kirilma, kafka 60 s durduruldu, watermark 30 dk",1,988,olay,kanit/kirilma-deneyi-kafka-lag.txt
+2026-12-08,K2,Z11,lag · broker kapalı (20:33:30),"akış, çalışma kafka-kirilma, kafka 60 s durduruldu, watermark 30 dk",1,2461,olay,kanit/kirilma-deneyi-kafka-lag.txt
+2026-12-08,K2,Z11,işlenen olay · sorgu düştükten sonra,"akış, çalışma kafka-kirilma, kafka 60 s durduruldu, watermark 30 dk",1,2896,olay,kanit/kirilma-deneyi-kafka-lag.txt
+2026-12-08,K2,Z11,lag en yüksek (20:37:00–20:38:30),"akış, çalışma kafka-kirilma, kafka 60 s durduruldu, watermark 30 dk",1,11833,olay,kanit/kirilma-deneyi-kafka-lag.txt
+2026-12-08,K2,Z11,lag · yeniden başlatma sonrası (20:39:00),"akış, çalışma kafka-kirilma, kafka 60 s durduruldu, watermark 30 dk",1,0,olay,kanit/kirilma-deneyi-kafka-lag.txt
